@@ -40,7 +40,8 @@ import java.util.TreeMap;
  * 控えないもの
  *  - 置き場の住所と合言葉（控えを取りに行く鍵そのもの）、プッシュ通知の設定（新しいスマホで取り直す）
  *
- * 戻す：置き場につないだ最初の1回だけ。戻し終わる（ready）までは控えを送らない
+ * 戻す：置き場につないだ最初の1回だけ、しかも入れて14日以内のスマホだけ（それ以外は戻さずに控え始める）。
+ *       メニューの「控えから戻す」は常に戻す。戻し終わる（ready）までは控えを送らない
  *       （新しいスマホの空っぽの設定で、古いスマホの控えを上書きしないため）。
  */
 public class DevBackup {
@@ -259,6 +260,14 @@ public class DevBackup {
                 sp(c).edit().putBoolean("ready", true).putString("restored", "控えはまだありませんでした").apply();
                 return "置き場に控えはまだありません（このスマホから控え始めます）";
             }
+            // 自動で戻すのは、入れて14日以内のスマホだけ（右腕ボード 6.31 と同じ安全策）。
+            // 前から使っているスマホが後から 3.2 に上がったとき、新しいスマホが先に送った空に近い控えで潰さないため。
+            // メニューの「控えから戻す」（manual）は常に戻す
+            if (!manual && !freshInstall(c)) {
+                sp(c).edit().putBoolean("ready", true)
+                        .putString("restored", "このスマホの設定をそのまま使い、ここから控え始めました").apply();
+                return "このスマホの設定を控え始めました";
+            }
             apply(c, best);
             long at = best.optLong("at", 0);
             String when = at > 0 ? day(at, "M/d HH:mm") : "?";
@@ -269,6 +278,16 @@ public class DevBackup {
             return when + " の控えから戻しました";
         } catch (Exception e) {
             return "控えを戻せませんでした（" + e.getClass().getSimpleName() + "）";
+        }
+    }
+
+    /** 入れてから14日以内か（PackageInfo.firstInstallTime。上書き更新では変わらない） */
+    private static boolean freshInstall(Context c) {
+        try {
+            long t = c.getPackageManager().getPackageInfo(c.getPackageName(), 0).firstInstallTime;
+            return System.currentTimeMillis() - t < 14L * 24 * 3600 * 1000;
+        } catch (Throwable e) {
+            return false;
         }
     }
 

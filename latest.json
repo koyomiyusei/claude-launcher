@@ -2,5 +2,5 @@
   "versionCode": 19,
   "versionName": "3.2",
   "apkUrl": "https://raw.githubusercontent.com/koyomiyusei/claude-launcher/main/ClaudeLauncher.apk",
-  "notes": "機種変更の引き継ぎ：アイコン一覧・タブの並び・テーマ・ピン留めなどを置き場に控え、新しいスマホで自動で戻す。右腕ボードから置き場の設定を受け取れるように"
+  "notes": "引き継ぎの安全策：自動で控えから戻すのは入れて14日以内のスマホだけ（前から使っているスマホの設定を潰さない）"
 }
