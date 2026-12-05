@@ -1,6 +1,6 @@
 {
-  "versionCode": 19,
-  "versionName": "3.2",
+  "versionCode": 20,
+  "versionName": "3.3",
   "apkUrl": "https://raw.githubusercontent.com/koyomiyusei/claude-launcher/main/ClaudeLauncher.apk",
   "notes": "引き継ぎの安全策：自動で控えから戻すのは入れて14日以内のスマホだけ（前から使っているスマホの設定を潰さない）"
 }
