@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    android:versionCode="18"
-    android:versionName="3.1">
+    android:versionCode="19"
+    android:versionName="3.2">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- アプリ内から更新APKをインストールするため -->
@@ -88,6 +88,18 @@
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
             </intent-filter>
         </service>
+
+        <!-- 置き場の設定を外（右腕ボードの引き継ぎQR）から受け取る受け口。保存前に必ず本人に確認する -->
+        <activity
+            android:name=".SetupActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="com.rerise.claudelauncher.SETUP" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
 
         <!-- 自動更新の結果を受ける -->
         <receiver

@@ -23,6 +23,7 @@ public class Theme {
     /** ダーク → ライト → 端末に合わせる → … と回す */
     public static void next(Context c) {
         c.getSharedPreferences(PREF, Context.MODE_PRIVATE).edit().putInt(KEY, (mode(c) + 1) % 3).apply();
+        DevBackup.soon(c);
     }
 
     /** いま暗い画面か（端末に合わせるときは端末の設定を見る） */

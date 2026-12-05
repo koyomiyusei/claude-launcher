@@ -166,6 +166,16 @@ public class TalkActivity extends Activity {
         reload();
         sync(false);
         Push.ensure(this);
+        // 機種変更の引き継ぎ：最初の1回は置き場の控えから戻し、それ以降は変わったぶんを控える
+        new Thread(() -> {
+            if (DevBackup.tick(getApplicationContext())) {
+                runOnUiThread(() -> {
+                    if (isFinishing()) return;
+                    toast("前のスマホの設定を戻しました");
+                    recreate();
+                });
+            }
+        }).start();
     }
 
     /** サーバーから取ってきて混ぜる。loud=true のときだけ結果を知らせる */
@@ -242,12 +252,31 @@ public class TalkActivity extends Activity {
         new Thread(() -> Updater.silentUpdate(getApplicationContext(), true, true)).start();
     }
 
+    /** 「控えから戻す」は2回押し（今のスマホの設定が置き場の控えで上書きされるため） */
+    private void confirmRestore() {
+        new AlertDialog.Builder(this)
+                .setTitle("控えから戻す")
+                .setMessage("置き場にある控えで、このスマホのアイコン一覧・タブの並び・テーマなどを上書きします。\n"
+                        + "トークの最後の一言や丸は置き場から取り直すので消えません。")
+                .setNegativeButton("やめる", null)
+                .setPositiveButton("戻す", (d, w) -> new Thread(() -> {
+                    final String m = DevBackup.restore(getApplicationContext(), true);
+                    runOnUiThread(() -> {
+                        toast(m);
+                        recreate();
+                    });
+                }).start())
+                .show();
+    }
+
     private void showMainMenu() {
         String[] items = {"今すぐ同期", "サーバー連携", "アイコン一覧（ホーム画面用）", "更新確認",
                 "プッシュ通知: " + Push.state(this),
                 "並び順: " + (TalkStore.manualOrder(this) ? "自分で並べる" : "新しい順") + "（タップで切替）",
                 "自動更新: " + Updater.autoState(this),
-                "テーマ: " + Theme.label(this) + "（タップで切替）"};
+                "テーマ: " + Theme.label(this) + "（タップで切替）",
+                "引き継ぎの控え: " + DevBackup.status(this) + "\n（タップで今すぐ控える）",
+                "控えから戻す"};
         new AlertDialog.Builder(this)
                 .setTitle("メニュー  v" + Updater.currentName(this))
                 .setItems(items, (d, which) -> {
@@ -262,9 +291,16 @@ public class TalkActivity extends Activity {
                     else if (which == 6) {
                         toast("新しい版を確認します");
                         new Thread(() -> Updater.silentUpdate(getApplicationContext(), true)).start();
-                    } else {
+                    } else if (which == 7) {
                         Theme.next(this);
                         recreate();
+                    } else if (which == 8) {
+                        new Thread(() -> {
+                            final String m = DevBackup.push(getApplicationContext(), true);
+                            runOnUiThread(() -> toast(m));
+                        }).start();
+                    } else {
+                        confirmRestore();
                     }
                 })
                 .show();

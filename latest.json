@@ -2,5 +2,5 @@
   "versionCode": 18,
   "versionName": "3.1",
   "apkUrl": "https://raw.githubusercontent.com/koyomiyusei/claude-launcher/main/ClaudeLauncher.apk",
-  "notes": "文字の色を濃くはっきりさせた（機種によって薄い灰色になっていた）"
+  "notes": "機種変更の引き継ぎ：アイコン一覧・タブの並び・テーマ・ピン留めなどを置き場に控え、新しいスマホで自動で戻す。右腕ボードから置き場の設定を受け取れるように"
 }

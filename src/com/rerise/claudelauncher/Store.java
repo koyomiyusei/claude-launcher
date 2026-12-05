@@ -79,6 +79,7 @@ public class Store {
         }
         prefs(c).edit().putString(KEY, arr.toString()).apply();
         LauncherWidget.refresh(c);
+        DevBackup.soon(c);
     }
 
     public static String newId() {

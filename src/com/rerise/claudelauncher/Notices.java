@@ -42,6 +42,7 @@ public class Notices {
 
     public static void setEnabled(Context c, boolean on) {
         c.getSharedPreferences(PREF, Context.MODE_PRIVATE).edit().putBoolean(KEY_ENABLED, on).apply();
+        DevBackup.soon(c);
     }
 
     /** 取得して未読があれば通知。戻り値は新しく出した件数（-1 は通信失敗） */

@@ -39,6 +39,12 @@ public class TalkStore {
     }
 
     public static void saveTabs(Context c, List<String> tabs) {
+        saveTabsQuiet(c, tabs);
+        DevBackup.soon(c);
+    }
+
+    /** 控えに知らせずに保存する（控えから戻すとき用） */
+    public static void saveTabsQuiet(Context c, List<String> tabs) {
         JSONArray arr = new JSONArray();
         for (String t : tabs) arr.put(t);
         prefs(c).edit().putString(KEY_TABS, arr.toString()).apply();
@@ -50,6 +56,7 @@ public class TalkStore {
 
     public static void setCurrentTab(Context c, String tab) {
         prefs(c).edit().putString(KEY_CURRENT, tab).apply();
+        DevBackup.soon(c);
     }
 
     /** 並び順。false=新しい順（既定） / true=自分で並べる */
@@ -59,6 +66,7 @@ public class TalkStore {
 
     public static void setManualOrder(Context c, boolean on) {
         prefs(c).edit().putBoolean("manual_order", on).apply();
+        DevBackup.soon(c);
     }
 
     // ---- サーバー連携（右腕メモの置き場と同じ「住所 合言葉」の1行）----
@@ -98,6 +106,7 @@ public class TalkStore {
         JSONArray arr = new JSONArray();
         for (String s : d) arr.put(s);
         prefs(c).edit().putString("dismissed", arr.toString()).apply();
+        DevBackup.soon(c);
     }
 
     public static List<Talk> load(Context c) {
@@ -130,6 +139,12 @@ public class TalkStore {
     }
 
     public static void save(Context c, List<Talk> list) {
+        saveQuiet(c, list);
+        DevBackup.soon(c);
+    }
+
+    /** 控えに知らせずに保存する（控えから戻すとき用） */
+    public static void saveQuiet(Context c, List<Talk> list) {
         JSONArray arr = new JSONArray();
         try {
             for (Talk t : list) {
